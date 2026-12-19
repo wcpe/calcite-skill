@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { pluginRoot, runtimeInfo } from '../lib/runtime.mjs';
+
+function folder(context) {
+  const root = mkdtempSync(join(tmpdir(), 'calcite test '));
+  context.after(() => rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+function cli(args, env) {
+  return spawnSync(process.execPath, [join(pluginRoot, 'commands/calcite.mjs'), ...args], {
+    cwd: tmpdir(), env: { ...process.env, ...env }, encoding: 'utf8', timeout: 20000,
+  });
+}
+
+function createPackage(root, name) {
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ name, version: '1.0.0', bin: { calcite: 'dist/cli.js' } }));
+}
+
+function fixture(context) {
+  const root = folder(context);
+  createPackage(root, '@wcpe/calcite');
+  const env = { CALCITE_PACKAGE_ROOT: root };
+  for (const file of runtimeInfo(env).missing) {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), 'fixture');
+  }
+  return env;
+}
+
+test('doctor rejects a foreign package and identifies missing build files without leaking paths', (context) => {
+  const root = folder(context);
+  const env = { CALCITE_PACKAGE_ROOT: root };
+  createPackage(root, '@other/calcite');
+  const foreign = cli(['doctor'], env);
+  assert.equal(foreign.status, 1);
+  assert.equal(JSON.parse(foreign.stdout).ready, false);
+  createPackage(root, '@wcpe/calcite');
+  const partial = JSON.parse(cli(['doctor'], env).stdout);
+  assert.ok(partial.missing.includes('dist/cli.js'));
+  assert.ok(partial.missing.includes('vendor/calcite-probe.jar'));
+  assert.ok(!JSON.stringify(partial).includes(root));
+  assert.equal(runtimeInfo({ CALCITE_PACKAGE_ROOT: 'relative' }).ready, false);
+});
+
+test('CLI resolves a full package from a path with spaces, regardless of cwd', (context) => {
+  const check = cli(['doctor'], fixture(context));
+  assert.equal(check.status, 0, check.stderr);
+  const report = JSON.parse(check.stdout);
+  assert.equal(report.version, '1.0.0');
+  assert.equal(report.ready, true);
+});
+
+test('extension build refuses an existing directory and leaves files intact', (context) => {
+  const destination = folder(context);
+  const marker = join(destination, 'sample.jar');
+  writeFileSync(marker, 'keep');
+  const result = cli(['extension', destination], fixture(context));
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /已存在/);
+  assert.equal(readFileSync(marker, 'utf8'), 'keep');
+});
+
+test('a malformed E2E command cannot launch a game or start Paper implicitly', (context) => {
+  const env = fixture(context);
+  for (const args of [['--paper', '1.21.11'], ['--title', '../bad'], [], ['--title', '1.20.1', 'unexpected']]) {
+    const result = cli(['e2e', ...args], env);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Specify --title/);
+  }
+});
+
+test('a skill name conflict stops local installation before making changes', (context) => {
+  const home = folder(context);
+  const other = join(home, 'skills', 'calcite-usage');
+  mkdirSync(other, { recursive: true });
+  writeFileSync(join(other, 'SKILL.md'), 'other');
+  const result = cli(['install', '--skills-only'], { ...fixture(context), CODEX_HOME: home });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /已有其他来源/);
+  assert.equal(readFileSync(join(other, 'SKILL.md'), 'utf8'), 'other');
+  assert.throws(() => readFileSync(join(home, 'hooks.json')), { code: 'ENOENT' });
+});
+
+test('install dry-run targets the expected public Calcite package without touching npm', () => {
+  const result = cli(['install', '--dry-run']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /@wcpe\/calcite@0\.7\.0/);
+});

@@ -1,0 +1,21 @@
+{
+  "name": "calcite",
+  "version": "0.2.0",
+  "description": "Calcite Minecraft client usage, probe extension development, debugging and end-to-end testing workflows.",
+  "author": {
+    "name": "wcpe",
+    "url": "https://github.com/wcpe"
+  },
+  "homepage": "https://github.com/wcpe/Calcite",
+  "repository": "https://github.com/wcpe/Calcite",
+  "license": "MIT",
+  "keywords": [
+    "calcite",
+    "minecraft",
+    "probe",
+    "mcp",
+    "testing"
+  ],
+  "icon": "./assets/icon.svg",
+  "hooks": "./hooks.json"
+}

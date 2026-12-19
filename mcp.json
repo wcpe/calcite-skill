@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "calcite": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./mcp/runtime.mjs"
+      ],
+      "cwd": "./"
+    },
+    "calcite-guide": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./mcp/calcite-mcp.mjs"
+      ],
+      "cwd": "./"
+    }
+  }
+}

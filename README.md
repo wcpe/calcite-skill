@@ -1,0 +1,91 @@
+# Calcite Skill
+
+This package supports both Codex and Claude Code plugin layouts. Codex uses
+.codex-plugin/plugin.json and hooks/codex.json. Claude Code uses
+.claude-plugin/plugin.json and the root hooks.json. Both hosts share the
+same skills, MCP servers, commands, extension examples, and guard script.
+
+## Source of truth
+
+The canonical user-facing skills live in the skills directory of the
+@wcpe/calcite repository. This repository is the installable Codex wrapper
+that adds MCP, hooks, commands, and extension examples. The published plugin
+already contains its skill copies. End users do not need the Calcite source
+repository.
+
+Before publishing a new plugin version, maintainers manually copy the four
+user-facing skill directories from the Calcite repository into this plugin.
+The plugin does not require the Calcite source checkout at runtime.
+
+calcite-dev stays project-local in the Calcite repository because it describes
+source development and global installation. It is not bundled here as a
+consumer workflow.
+
+[Calcite](https://github.com/wcpe/Calcite) 的 Codex 插件。使用本机的 `@wcpe/calcite` 驱动 Minecraft Java 客户端，附带操作指南、可编译的 Java 探针扩展示例、诊断工具、真机验收命令和编辑提示。无需为开发版单独维护插件市场。
+
+## 快速开始
+
+### 1. 准备全局 Calcite
+
+在 **Calcite 源码根目录** 执行。Node 版本满足该仓库 `package.json` 的 engines，构建使用 JDK 21。全局 CLI 应当来自你要测试的这份源码。
+
+```sh
+npm ci --ignore-scripts
+npm run dev:global
+```
+
+已有匹配的开发依赖可跳过第一条。`dev:global` 会显式构建、`npm install -g . --ignore-scripts` 并校验全局产物与 MCP。只复查可执行 `npm run check:global`。若 PATH 中有其他来源的同名命令，先确认归属，不要强行覆盖。
+
+### 2. 接入 Codex
+
+在 **calcite-skill 根目录** 运行。免市场接入需要可执行的 `codex` CLI，Windows 使用 `codex.exe`。
+
+```sh
+node commands/calcite.mjs doctor
+node commands/calcite.mjs verify
+node commands/calcite.mjs install --dry-run
+node commands/calcite.mjs install
+```
+
+- `doctor` 只检查本地包和构建文件，`verify` 对两个 stdio 服务做发现和只读调用。两者都不会启动游戏。
+- `install` 默认先通过 npm 安装 `@wcpe/calcite@0.7.0`，然后在 `CODEX_HOME`（默认 `~/.codex`）的 `skills/` 下链接四个技能，通过 `codex mcp add` 注册 `calcite` 和 `calcite-guide`，创建独立的 `hooks.json`。遇到同名配置、其他来源的技能或已有不同的 hooks.json 时会停止，不覆盖已有内容。重复安装相同版本不会追加重复条目。
+- `install --skills-only` 只安装插件 Skills、MCP 和 Hooks，不触碰全局 npm 包。`install --calcite-version 0.7.0` 可以显式选择 Calcite 版本。`install --dry-run` 只显示计划，不联网。
+- 打开新会话查看技能和 MCP。使用 `/hooks` 或桌面应用的钩子设置审核三个提示钩子。信任前钩子不会执行。安装程序不会自动授信。
+- 免市场安装直接引用此目录。移动前在本目录运行 `node commands/calcite.mjs uninstall`，它移除对应链接、两个 MCP 和匹配的提示配置，保留全局 npm 包与技能源码。
+- 已通过标准 Codex 插件安装时，跳过免市场 `install`。两种方式择一。标准插件清单位于 `plugin.json` 和 `mcp.json`，兼容入口为 `.codex-plugin/plugin.json` 和 `.mcp.json`，钩子和 SVG 图标均使用插件相对路径。分发时包含点文件，安装副本更新后重新加载宿主。
+
+默认按 PATH 定位全局包。在桌面宿主无法继承终端 PATH 时，可为其指定 `CALCITE_PACKAGE_ROOT`，值为可信的 `@wcpe/calcite` 包根绝对路径，包含 `package.json`、`dist/` 和 `vendor/`。`CALCITE_HOME` 只负责运行数据。
+
+## 在 Codex 中使用
+
+选择对应技能或直接描述任务。宿主可能将名称显示为 `calcite:技能名`。项目源码开发另有随 Calcite 仓库提供的 `$calcite-dev`，不需要安装本插件即可使用。
+
+| 技能 | 可以这样提问 |
+| --- | --- |
+| [calcite-usage](skills/calcite-usage/SKILL.md) | 查看本机现有实例，解释 CLI、REPL、Node 和 MCP 怎么选。 |
+| [calcite-probe-patterns](skills/calcite-probe-patterns/SKILL.md) | 写一个按官方名称读取屏幕的扩展，编译并核验 JAR。 |
+| [calcite-debug](skills/calcite-debug/SKILL.md) | 定位全局 CLI 更新后，Codex 为什么还找不到某个工具。 |
+| [calcite-e2e-testing](skills/calcite-e2e-testing/SKILL.md) | 用真实标题界面验证扩展的命令与事件，不连接服务器。 |
+
+`commands/` 下的四份 Markdown 文件提供可复用的任务提示。在 Codex 中可通过技能选择器调用这些工作流。可直接执行的命令由 `commands/calcite.mjs` 提供。
+
+## 命令
+
+| 从插件根目录执行 | 行为 |
+| --- | --- |
+| `node commands/calcite.mjs --help` | 查看命令参数 |
+| `node commands/calcite.mjs tools gui` | 从实际运行服务筛选 GUI 工具 |
+| `node commands/calcite.mjs extension ./sample-build` | 用全局 probe API 编译示例，输出源文件、classes 和 `sample.jar`，只接受新目录 |
+| `node commands/calcite.mjs e2e --title 1.21.11` | 用真实无头客户端加载示例，验证命令发现、调用、事件以及停止 |
+| `node commands/calcite.mjs e2e --world 1.21.11` | 在临时单人世界中通过 GUI 与扩展分别验证背包打开和关闭，不启动 Paper |
+| `node commands/calcite.mjs e2e --paper 1.20.1 --accept-eula` | 在临时目录启动仅监听回环的 Paper 测试服，额外验证背包打开和关闭 |
+| `node --test` | 运行插件回归测试，不启动游戏 |
+
+真机命令使用独立实例，可能下载游戏资源或 Java，正常结束与异常退出路径会尝试关闭本次进程和清理临时目录。只有同意相应服务端 EULA 后才能使用 Paper 模式。标题界面测试不验证进服、渲染或截图。
+
+## MCP 与钩子
+
+- `calcite` 在当前进程运行全局 CLI 的 `mcp` 入口，工具随全局版本而定。先 `list_clients`，再按需 `launch_client`、`get_state`、`get_gui`、`list_extensions`、`call_extension` 和 `stop_client`。每个服务进程有独立实例列表。
+- `calcite-guide` 可以独立运行。`calcite_info` 列出可读文档，`calcite_search` 检索，`calcite_read` 按清单读取，`calcite_version_matrix` 展示签名对照，`calcite_check_code` 检查输入片段，`calcite_doctor` 诊断包是否就绪。
+- `SessionStart` 识别源码和消费项目。`PreToolUse` 按文件检查补丁新增行，提示字面量反射、输入签名、依赖或异常处理问题。`PostToolUse` 给出对应测试建议。提示只供复核，不阻止编辑，不执行安装、游戏或 Git 命令。
+- 只对获准的目标执行操作，扩展和模组以客户端权限运行。公开诊断时不要附上账号文件、聊天原文、服务器地址或本机路径。

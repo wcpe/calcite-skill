@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "calcite",
+  "version": "0.2.0",
+  "description": "使用 Calcite 驱动 Minecraft Java 客户端，开发探针扩展，诊断启动与输入问题，按游戏状态做端到端验收。",
+  "author": {
+    "name": "wcpe",
+    "url": "https://github.com/wcpe"
+  },
+  "homepage": "https://github.com/wcpe/Calcite",
+  "license": "MIT",
+  "keywords": [
+    "calcite",
+    "minecraft",
+    "probe",
+    "mcp",
+    "java",
+    "testing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/codex.json",
+      "onboardingSkill": "./skills/calcite-usage/SKILL.md",
+      "interface": {
+        "displayName": "Calcite 方解石",
+        "shortDescription": "连接本机 Calcite，驱动 Minecraft 客户端并开发和调试探针扩展",
+        "longDescription": "提供 CLI、REPL、Node.js 和 MCP 的使用指南、可编译的 Java 扩展示例、故障排查与真机验收。运行工具通过本机全局安装的 Calcite 提供。",
+        "developerName": "wcpe",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/wcpe/Calcite",
+        "defaultPrompt": [
+          "检查当前 Calcite 全局安装和 MCP 连接，列出客户端，先不要启动游戏。",
+          "给 Calcite 写一个返回玩家生命值的探针扩展，编译并核对服务描述文件。",
+          "排查 GUI 输入没有生效的原因，给出可验证的操作和证据。"
+        ],
+        "brandColor": "#15803D",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

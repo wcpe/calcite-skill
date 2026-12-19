@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "calcite": {
+      "command": "node",
+      "args": [
+        "./mcp/runtime.mjs"
+      ],
+      "cwd": "."
+    },
+    "calcite-guide": {
+      "command": "node",
+      "args": [
+        "./mcp/calcite-mcp.mjs"
+      ],
+      "cwd": "."
+    }
+  }
+}
