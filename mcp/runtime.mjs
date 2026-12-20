@@ -1,8 +1,8 @@
 import { pathToFileURL } from 'node:url';
-import { requireRuntime } from '../lib/runtime.mjs';
+import { ensureRuntime } from '../lib/runtime.mjs';
 
 try {
-  const { cli } = requireRuntime();
+  const { cli } = ensureRuntime();
   process.argv = [process.execPath, cli, 'mcp'];
   await import(pathToFileURL(cli).href);
 } catch (error) {

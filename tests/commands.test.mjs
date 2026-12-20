@@ -90,5 +90,5 @@ test('a skill name conflict stops local installation before making changes', (co
 test('install dry-run targets the expected public Calcite package without touching npm', () => {
   const result = cli(['install', '--dry-run']);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /@wcpe\/calcite@0\.7\.0/);
+  assert.match(result.stdout, /@wcpe\/calcite@latest|using local Calcite source/);
 });

@@ -3,10 +3,8 @@
   "mcpServers": {
     "calcite": {
       "type": "stdio",
-      "command": "node",
-      "args": [
-        "./mcp/runtime.mjs"
-      ],
+      "command": "calcite",
+      "args": ["mcp"],
       "cwd": "./"
     },
     "calcite-guide": {

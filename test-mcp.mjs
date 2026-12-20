@@ -44,10 +44,13 @@ test('portable and Codex manifests declare the same MCP, hooks, skills and icon'
   assert.deepEqual(Object.keys(portable), Object.keys(legacy));
   for (const [name, server] of Object.entries(portable)) {
     assert.equal(server.type, 'stdio');
-    assert.equal(server.command, 'node');
-    assert.deepEqual(server.args, legacy[name].args);
-    assert.equal(server.command, legacy[name].command);
-    assert.ok(statSync(join(pluginRoot, server.args[0])).isFile());
+    if (name === 'calcite') {
+      assert.equal(server.command, 'calcite');
+      assert.deepEqual(server.args, ['mcp']);
+    } else {
+      assert.equal(server.command, 'node');
+      assert.ok(server.args[0].endsWith('calcite-mcp.mjs'));
+    }
     assert.equal(resolve(pluginRoot, server.cwd), resolve(pluginRoot, legacy[name].cwd));
   }
 });

@@ -1,6 +1,6 @@
 {
   "name": "calcite",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "使用 Calcite 驱动 Minecraft Java 客户端，开发探针扩展，诊断启动与输入问题，按游戏状态做端到端验收。",
   "author": {
     "name": "wcpe",
