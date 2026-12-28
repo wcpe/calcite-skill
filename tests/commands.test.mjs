@@ -33,6 +33,21 @@ function fixture(context) {
   return env;
 }
 
+test('visual uses the selected local runtime, keeps arguments intact and forwards failures', (context) => {
+  const env = fixture(context);
+  const root = env.CALCITE_PACKAGE_ROOT;
+  const args = ['visual', 'render', 'previous run', '--out', 'review draft'];
+  const oldVersion = cli(args, env);
+  assert.equal(oldVersion.status, 1);
+  assert.match(oldVersion.stderr, /CALCITE_PACKAGE_ROOT/);
+  mkdirSync(join(root, 'scripts/visual'), { recursive: true });
+  writeFileSync(join(root, 'scripts/visual/run.mjs'), '');
+  writeFileSync(join(root, 'dist/cli.js'), 'console.log(JSON.stringify(process.argv.slice(2)));process.exitCode=7;');
+  const result = cli(args, env);
+  assert.equal(result.status, 7);
+  assert.deepEqual(JSON.parse(result.stdout), args);
+});
+
 test('doctor rejects a foreign package and identifies missing build files without leaking paths', (context) => {
   const root = folder(context);
   const env = { CALCITE_PACKAGE_ROOT: root };
