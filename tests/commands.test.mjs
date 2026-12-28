@@ -99,6 +99,14 @@ test('visual uses the selected local runtime, keeps arguments intact and forward
   mkdirSync(join(root, 'scripts/visual'), { recursive: true });
   writeFileSync(join(root, 'scripts/visual/run.mjs'), '');
   writeFileSync(join(root, 'dist/cli.js'), 'console.log(JSON.stringify(process.argv.slice(2)));process.exitCode=7;');
+  const render = [...args, '--card'];
+  const legacy = cli(render, env);
+  assert.match(legacy.stderr, /勿自行转码/);
+  assert.deepEqual(JSON.parse(legacy.stdout), render);
+  writeFileSync(join(root, 'scripts/visual/quality.mjs'), '');
+  const updated = cli(render, env);
+  assert.equal(updated.stderr, '');
+  assert.deepEqual(JSON.parse(updated.stdout), render);
   for (const invocation of [args, ['visual', 'template', '--out', 'my review.html'], ['visual', 'check', 'my plan.yaml'], ['visual', 'record', 'my plan.yml'], ['visual', 'check', 'my plan.json']]) {
     const result = cli(invocation, env);
     assert.equal(result.status, 7);
