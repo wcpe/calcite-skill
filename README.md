@@ -54,7 +54,9 @@ node commands/calcite.mjs install
 - 免市场安装直接引用此目录。移动前在本目录运行 `node commands/calcite.mjs uninstall`，它移除对应链接、两个 MCP 和匹配的提示配置，保留全局 npm 包与技能源码。
 - 已通过标准 Codex 插件安装时，跳过免市场 `install`。两种方式择一。标准插件清单位于 `plugin.json` 和 `mcp.json`，兼容入口为 `.codex-plugin/plugin.json` 和 `.mcp.json`，钩子和 SVG 图标均使用插件相对路径。分发时包含点文件，安装副本更新后重新加载宿主。
 
-如果 `CALCITE_PROJECT_ROOT`、`CALCITE_SOURCE_ROOT` 或 `CALCITE_PACKAGE_ROOT` 指向本地源码/构建包，插件优先使用本地版本。通过 `npm install -g .` 安装的本地源码包也会优先于发布包。没有可用本地版本时，安装器会从公共 npm 安装 `@wcpe/calcite@latest`。默认按 PATH 定位全局包。在桌面宿主无法继承终端 PATH 时，可为其指定 `CALCITE_PACKAGE_ROOT`，值为可信的 `@wcpe/calcite` 包根绝对路径，包含 `package.json`、`dist/` 和 `vendor/`。`CALCITE_HOME` 只负责运行数据。
+插件优先使用显式指定的包或项目源码，然后按 `PATH` 顺序查找全局包。Linux 下只要 `calcite` 命令在 `PATH` 中，插件就能沿 npm 软链接定位实际包，也支持启动脚本位于 `<prefix>/bin`、包位于 `<prefix>/lib/node_modules` 的布局。无需设置 `CALCITE_PACKAGE_ROOT`。在 Calcite 源码目录外运行 `doctor`，检查 `ready` 为 `true`。通过 `npm install -g .` 链接的本地源码显示为 `local-global`，普通全局安装显示为 `global`。
+
+开发时可用 `CALCITE_PROJECT_ROOT` 或 `CALCITE_SOURCE_ROOT` 选择源码。桌面宿主无法继承终端 PATH 时，可用 `CALCITE_PACKAGE_ROOT` 指向可信的 `@wcpe/calcite` 包根绝对路径，包含 `package.json`、`dist/` 和 `vendor/`。`CALCITE_HOME` 只负责运行数据。
 
 ## 在 Codex 中使用
 

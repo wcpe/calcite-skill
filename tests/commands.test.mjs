@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
-import { pluginRoot, runtimeInfo } from '../lib/runtime.mjs';
+import { findRuntime, pluginRoot, runtimeInfo } from '../lib/runtime.mjs';
 
 function folder(context) {
   const root = mkdtempSync(join(tmpdir(), 'calcite test '));
@@ -22,8 +22,8 @@ function createPackage(root, name) {
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name, version: '1.0.0', bin: { calcite: 'dist/cli.js' } }));
 }
 
-function fixture(context) {
-  const root = folder(context);
+function fixture(context, root = folder(context)) {
+  mkdirSync(root, { recursive: true });
   createPackage(root, '@wcpe/calcite');
   const env = { CALCITE_PACKAGE_ROOT: root };
   for (const file of runtimeInfo(env).missing) {
@@ -32,6 +32,62 @@ function fixture(context) {
   }
   return env;
 }
+
+const windows = process.platform === 'win32';
+
+test('doctor finds a global npm package on PATH without running its launcher', (context) => {
+  const prefix = folder(context);
+  const bin = windows ? prefix : join(prefix, 'bin');
+  const root = join(windows ? prefix : join(prefix, 'lib'), 'node_modules/@wcpe/calcite');
+  fixture(context, root);
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, windows ? 'calcite.cmd' : 'calcite'), 'exit 1', { mode: 0o755 });
+  const result = cli(['doctor'], {
+    PATH: bin, CALCITE_PACKAGE_ROOT: '', CALCITE_REPO: '', CALCITE_SOURCE_ROOT: '', CALCITE_PROJECT_ROOT: '',
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const info = JSON.parse(result.stdout);
+  assert.equal(info.source, 'global');
+  assert.equal(info.ready, true);
+  assert.ok(!result.stdout.includes(prefix));
+});
+
+test('npm links resolve to the actual source checkout, including through a second bin directory', { skip: windows }, (context) => {
+  const prefix = folder(context);
+  const bin = join(prefix, 'bin');
+  const pkg = join(prefix, 'lib/node_modules/@wcpe/calcite');
+  const source = fixture(context).CALCITE_PACKAGE_ROOT;
+  mkdirSync(join(source, 'src'));
+  writeFileSync(join(source, 'src/index.ts'), '');
+  mkdirSync(dirname(pkg), { recursive: true });
+  symlinkSync(relative(dirname(pkg), source), pkg);
+  mkdirSync(bin);
+  symlinkSync('../lib/node_modules/@wcpe/calcite/dist/cli.js', join(bin, 'calcite'));
+  const alias = folder(context);
+  symlinkSync(join(bin, 'calcite'), join(alias, 'calcite'));
+  for (const PATH of [bin, alias]) {
+    const runtime = findRuntime({ PATH, CALCITE_PROJECT_ROOT: prefix });
+    assert.equal(runtime.source, 'local-global');
+    assert.equal(runtime.root, realpathSync(source));
+    assert.deepEqual(runtime.missing, []);
+  }
+  const explicit = fixture(context);
+  assert.equal(findRuntime({ PATH: bin, ...explicit }).root, realpathSync(explicit.CALCITE_PACKAGE_ROOT));
+});
+
+test('ignore broken and unrelated command links and respect PATH order', { skip: windows }, (context) => {
+  const broken = folder(context);
+  symlinkSync('missing', join(broken, 'calcite'));
+  const bins = ['@other/calcite', '@wcpe/calcite', '@wcpe/calcite'].map((name) => {
+    const root = fixture(context).CALCITE_PACKAGE_ROOT;
+    createPackage(root, name);
+    const bin = folder(context);
+    symlinkSync(join(root, 'dist/cli.js'), join(bin, 'calcite'));
+    return { bin, root };
+  });
+  const env = { PATH: [broken, ...bins.map(({ bin }) => bin)].join(delimiter), CALCITE_PROJECT_ROOT: broken };
+  assert.equal(findRuntime(env).root, realpathSync(bins[1].root));
+});
 
 test('visual uses the selected local runtime, keeps arguments intact and forwards failures', (context) => {
   const env = fixture(context);
