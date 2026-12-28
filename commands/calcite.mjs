@@ -11,7 +11,7 @@ const help = `Calcite Skill ${manifest.version}
   doctor                         本地检查，不联网
   verify                         两个 stdio 服务的握手和工具调用
   tools [filter]                 查询本机运行服务的工具名称
-  visual [template|render|check|record|import]   HTML 可视化编排、YAML 或 JSON 计划、截图与录屏
+  visual [template|render|check|record|import]   录屏、截图与回放，render --card 自动适配并分段
   extension <new-directory>      用全局探针 API 编译示例 JAR
   e2e --title <version>          启动客户端，在标题界面验证扩展
   e2e --world <version>          在临时单人世界验证背包和屏幕输入
@@ -54,6 +54,9 @@ async function main([command, ...args]) {
     const runtime = requireRuntime();
     if (!existsSync(join(runtime.root, 'scripts', 'visual', 'run.mjs'))) {
       throw new Error('当前 Calcite 缺少可视化验收功能。请将 CALCITE_PACKAGE_ROOT 指向包含 visual 的本机构建。');
+    }
+    if (args[0] === 'render' && args.includes('--card') && !existsSync(join(runtime.root, 'scripts/visual/quality.mjs'))) {
+      console.warn('当前运行库可能仍会生成低帧率预览。请更新 Calcite，勿自行转码。完整报告请打开 index.html。');
     }
     const result = spawnSync(process.execPath, [runtime.cli, 'visual', ...args], { stdio: 'inherit' });
     if (result.error) throw result.error;
