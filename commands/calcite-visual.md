@@ -3,4 +3,4 @@ description: 用 Calcite 截图或录屏，生成按场景对照的离线验收�
 argument-hint: "[验收目标或素材目录] [screenshots|video|both]"
 ---
 
-使用 `$calcite-visual-acceptance`。确认测试范围与目标实例。已有素材直接离线复核。新计划优先使用 `plan.yaml`，也支持 `.yml` 和现有 `.json`。需要采集时先预检计划、核实资源包和输入条件。按场景交付画面、参数、服务端回执、结论与未测项，说明现场恢复情况。
+使用 `$calcite-visual-acceptance`，按验收目标编排片段和检查项。已有素材用 `visual template` 导出离线 HTML，或用 `visual render` 读取 YAML、JSON 或采集目录。需要新素材时再核实采集实例和授权范围。逐项给出依据，缺少证据时保留待核对，分享前检查隐私。

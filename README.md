@@ -66,20 +66,18 @@ node commands/calcite.mjs install
 | [calcite-probe-patterns](skills/calcite-probe-patterns/SKILL.md) | 写一个按官方名称读取屏幕的扩展，编译并核验 JAR。 |
 | [calcite-debug](skills/calcite-debug/SKILL.md) | 定位全局 CLI 更新后，Codex 为什么还找不到某个工具。 |
 | [calcite-e2e-testing](skills/calcite-e2e-testing/SKILL.md) | 用真实标题界面验证扩展的命令与事件，不连接服务器。 |
-| [calcite-visual-acceptance](skills/calcite-visual-acceptance/SKILL.md) | 独立截图、连续录屏或两者同时采集，按场景生成可复核的本地报告。 |
+| [calcite-visual-acceptance](skills/calcite-visual-acceptance/SKILL.md) | 用 HTML 编排视频、截图和检查项，按需使用真机采集。 |
 
 ### 可视化验收
 
-使用支持 YAML 和 JSON 计划的 Calcite 运行库。推荐 [带注释的 YAML 示例](skills/calcite-visual-acceptance/assets/singleplayer.yaml)（`.yaml` 或 `.yml`），自动化脚本也可用 [等价 JSON 示例](skills/calcite-visual-acceptance/assets/singleplayer.json)。开发时可将 `CALCITE_PACKAGE_ROOT` 指向本机构建完成的 Calcite 工作树。插件直接转发计划路径，解析、校验和采集由同一运行库完成。
+用支持 `visual template` 的 Calcite 运行库导出离线 HTML。打开后拖入 MP4 或截图，划分片段、填写说明、添加检查项并预览。可直接导出单文件 HTML，也可通过 [YAML](skills/calcite-visual-acceptance/assets/review.yaml) 或 [JSON](skills/calcite-visual-acceptance/assets/review.json) 批量编排。命令行生成报告前先改好素材相对路径和时间点。
 
 ```bash
-node commands/calcite.mjs visual --help
-node commands/calcite.mjs visual check skills/calcite-visual-acceptance/assets/singleplayer.yaml
-node commands/calcite.mjs visual record skills/calcite-visual-acceptance/assets/singleplayer.yaml
-node commands/calcite.mjs visual render visual-run --out preview
+node commands/calcite.mjs visual template --out review.html
+node commands/calcite.mjs visual render review.yaml --out preview
 ```
 
-上述示例的 `record` 会在独立实例中打开或新建单人存档。先确认实例名空闲且允许创建存档。按 [计划示例](skills/calcite-visual-acceptance/references/recording.md) 配置 `screenshots`、`video` 或 `both`。打开 `preview/index.html` 复核，按 [交付说明](skills/calcite-visual-acceptance/references/evidence.md) 决定是否打包。请勿提交原片和报告。
+开发时可将 `CALCITE_PACKAGE_ROOT` 指向本机构建完成的 Calcite 工作树。插件将参数转发给运行库。已有素材见 [离线编排与交付](skills/calcite-visual-acceptance/references/evidence.md)。需要新采集时先读 [录制说明](skills/calcite-visual-acceptance/references/recording.md)，核实目标后执行 `visual check` 和 `visual record`。请勿提交原片和报告。
 
 `commands/` 下的 Markdown 文件提供可复用的任务提示。在 Codex 中可通过技能选择器调用这些工作流。可直接执行的命令由 `commands/calcite.mjs` 提供。
 

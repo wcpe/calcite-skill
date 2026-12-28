@@ -83,6 +83,8 @@ test('every listed document is readable, including the visual acceptance workflo
   assert.ok(info.docs.includes('calcite-visual-acceptance/references/recording.md'));
   assert.ok(info.docs.includes('calcite-visual-acceptance/assets/singleplayer.json'));
   assert.ok(info.docs.includes('calcite-visual-acceptance/assets/singleplayer.yaml'));
+  assert.ok(info.docs.includes('calcite-visual-acceptance/assets/review.yaml'));
+  assert.ok(info.docs.includes('calcite-visual-acceptance/assets/review.json'));
   const reports = guide(info.docs.map((name, index) => call(index, 'calcite_read', { name })));
   for (const [index, report] of reports.entries()) {
     assert.ok(!report.result.isError);
