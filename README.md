@@ -72,6 +72,10 @@ node commands/calcite.mjs install
 
 ### 可视化验收
 
+向 Codex 提出“用 Calcite 真机验收”时，技能默认录屏并保存每段前、中、后的关键帧。复核画面与读数后，优先在当前对话展示验收卡片。宿主无法显示时，改用 `inline.html` 内联回放。可以指定只截图、只录屏或只在本地保存。普通查询不会触发录制。
+
+命令行直接运行 `visual render` 只做本地预览。媒体合计不超过 64 MiB 时，`index.html` 可单独播放。较大的报告请保留整个目录。原始读数始终保存在同目录的 `evidence.json` 中。
+
 用支持 `visual template` 的 Calcite 运行库导出离线 HTML。打开后拖入 MP4 或截图，划分片段、填写说明、添加检查项并预览。可直接导出单文件 HTML，也可通过 [YAML](skills/calcite-visual-acceptance/assets/review.yaml) 或 [JSON](skills/calcite-visual-acceptance/assets/review.json) 批量编排。命令行生成报告前先改好素材相对路径和时间点。
 
 ```bash
