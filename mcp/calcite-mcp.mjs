@@ -5,6 +5,12 @@ import { checkCode } from '../lib/calcite-rules.mjs';
 import { manifest, pluginRoot, runtimeInfo } from '../lib/runtime.mjs';
 
 const documents = new Map();
+for (const name of ['review', 'singleplayer']) {
+  for (const extension of ['yaml', 'json']) {
+    const sample = 'calcite-visual-acceptance/assets/' + name + '.' + extension;
+    documents.set(sample, join(pluginRoot, 'skills', sample));
+  }
+}
 for (const skill of readdirSync(join(pluginRoot, 'skills'), { withFileTypes: true })) {
   if (!skill.isDirectory()) continue;
   const root = join(pluginRoot, 'skills', skill.name);

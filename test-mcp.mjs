@@ -72,12 +72,19 @@ test('guide supports initialize, notifications, list and ping without global Cal
   for (const tool of list.result.tools) assert.ok(tool.annotations.readOnlyHint);
 });
 
-test('every listed document is readable, including all four independent skills', () => {
+test('every listed document is readable, including the visual acceptance workflow', () => {
   const [reply, status] = guide([call(1, 'calcite_info'), call(2, 'calcite_doctor')]);
   const info = JSON.parse(resultText(reply));
   assert.equal(info.docCount, info.docs.length);
   const skills = info.docs.filter((name) => name.endsWith('/SKILL.md'));
-  assert.equal(skills.length, 4);
+  assert.deepEqual(skills.sort(), [
+    'calcite-debug', 'calcite-e2e-testing', 'calcite-probe-patterns', 'calcite-usage', 'calcite-visual-acceptance',
+  ].map((name) => name + '/SKILL.md'));
+  assert.ok(info.docs.includes('calcite-visual-acceptance/references/recording.md'));
+  assert.ok(info.docs.includes('calcite-visual-acceptance/assets/singleplayer.json'));
+  assert.ok(info.docs.includes('calcite-visual-acceptance/assets/singleplayer.yaml'));
+  assert.ok(info.docs.includes('calcite-visual-acceptance/assets/review.yaml'));
+  assert.ok(info.docs.includes('calcite-visual-acceptance/assets/review.json'));
   const reports = guide(info.docs.map((name, index) => call(index, 'calcite_read', { name })));
   for (const [index, report] of reports.entries()) {
     assert.ok(!report.result.isError);

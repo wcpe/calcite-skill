@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { withServer } from '../lib/connection.mjs';
 import { buildExtension } from '../lib/extension.mjs';
 import { DEFAULT_CALCITE_VERSION, installCalcite } from '../lib/install-calcite.mjs';
-import { manifest, runtimeInfo } from '../lib/runtime.mjs';
+import { manifest, requireRuntime, runtimeInfo } from '../lib/runtime.mjs';
 
 const help = `Calcite Skill ${manifest.version}
   doctor                         本地检查，不联网
   verify                         两个 stdio 服务的握手和工具调用
   tools [filter]                 查询本机运行服务的工具名称
+  visual [template|render|check|record|import]   HTML 可视化编排、YAML 或 JSON 计划、截图与录屏
   extension <new-directory>      用全局探针 API 编译示例 JAR
   e2e --title <version>          启动客户端，在标题界面验证扩展
   e2e --world <version>          在临时单人世界验证背包和屏幕输入
@@ -21,6 +25,7 @@ async function verify() {
     assert.equal(info.version, manifest.version);
     assert.equal((await call('calcite_doctor')).ready, true);
     assert.ok(info.docs.includes('calcite-usage/SKILL.md'));
+    assert.ok(info.docs.includes('calcite-visual-acceptance/references/recording.md'));
     console.log(`calcite-guide ${info.version}: ${names.length} tools, ${info.docCount} documents`);
   });
   await withServer('calcite', async ({ names, call }) => {
@@ -45,6 +50,16 @@ async function main([command, ...args]) {
     return withServer('calcite', ({ names }) => console.log(names.filter((name) => name.includes(args[0] ?? '')).join('\n')));
   }
   if (command === 'extension' && args.length === 1 && args[0].trim()) return console.log(buildExtension(args[0]));
+  if (command === 'visual') {
+    const runtime = requireRuntime();
+    if (!existsSync(join(runtime.root, 'scripts', 'visual', 'run.mjs'))) {
+      throw new Error('当前 Calcite 缺少可视化验收功能。请将 CALCITE_PACKAGE_ROOT 指向包含 visual 的本机构建。');
+    }
+    const result = spawnSync(process.execPath, [runtime.cli, 'visual', ...args], { stdio: 'inherit' });
+    if (result.error) throw result.error;
+    process.exitCode = result.status ?? 1;
+    return;
+  }
   if (command === 'e2e') {
     const { runScenario } = await import('../assets/e2e-harness.mjs');
     return runScenario(args);

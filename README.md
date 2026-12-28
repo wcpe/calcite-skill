@@ -13,7 +13,7 @@ that adds MCP, hooks, commands, and extension examples. The published plugin
 already contains its skill copies. End users do not need the Calcite source
 repository.
 
-Before publishing a new plugin version, maintainers manually copy the four
+Before publishing a new plugin version, maintainers manually copy the
 user-facing skill directories from the Calcite repository into this plugin.
 The plugin does not require the Calcite source checkout at runtime.
 
@@ -48,7 +48,7 @@ node commands/calcite.mjs install
 ```
 
 - `doctor` 只检查本地包和构建文件，`verify` 对两个 stdio 服务做发现和只读调用。两者都不会启动游戏。
-- `install` 默认先通过 npm 安装 `@wcpe/calcite@latest`，然后在 `CODEX_HOME`（默认 `~/.codex`）的 `skills/` 下链接四个技能，通过 `codex mcp add` 注册 `calcite` 和 `calcite-guide`，创建独立的 `hooks.json`。遇到同名配置、其他来源的技能或已有不同的 hooks.json 时会停止，不覆盖已有内容。重复安装相同版本不会追加重复条目。
+- `install` 默认先通过 npm 安装 `@wcpe/calcite@latest`，然后在 `CODEX_HOME`（默认 `~/.codex`）的 `skills/` 下链接随附技能，通过 `codex mcp add` 注册 `calcite` 和 `calcite-guide`，创建独立的 `hooks.json`。遇到同名配置、其他来源的技能或已有不同的 hooks.json 时会停止，不覆盖已有内容。重复安装相同版本不会追加重复条目。
 - `install --skills-only` 只安装插件 Skills、MCP 和 Hooks，不触碰全局 npm 包。`install --calcite-version <version>` 可以显式选择 Calcite 版本。`install --dry-run` 只显示计划，不联网。
 - 打开新会话查看技能和 MCP。使用 `/hooks` 或桌面应用的钩子设置审核三个提示钩子。信任前钩子不会执行。安装程序不会自动授信。
 - 免市场安装直接引用此目录。移动前在本目录运行 `node commands/calcite.mjs uninstall`，它移除对应链接、两个 MCP 和匹配的提示配置，保留全局 npm 包与技能源码。
@@ -66,8 +66,22 @@ node commands/calcite.mjs install
 | [calcite-probe-patterns](skills/calcite-probe-patterns/SKILL.md) | 写一个按官方名称读取屏幕的扩展，编译并核验 JAR。 |
 | [calcite-debug](skills/calcite-debug/SKILL.md) | 定位全局 CLI 更新后，Codex 为什么还找不到某个工具。 |
 | [calcite-e2e-testing](skills/calcite-e2e-testing/SKILL.md) | 用真实标题界面验证扩展的命令与事件，不连接服务器。 |
+| [calcite-visual-acceptance](skills/calcite-visual-acceptance/SKILL.md) | 用 HTML 编排视频、截图和检查项，按需使用真机采集。 |
 
-`commands/` 下的四份 Markdown 文件提供可复用的任务提示。在 Codex 中可通过技能选择器调用这些工作流。可直接执行的命令由 `commands/calcite.mjs` 提供。
+### 可视化验收
+
+用支持 `visual template` 的 Calcite 运行库导出离线 HTML。打开后拖入 MP4 或截图，划分片段、填写说明、添加检查项并预览。可直接导出单文件 HTML，也可通过 [YAML](skills/calcite-visual-acceptance/assets/review.yaml) 或 [JSON](skills/calcite-visual-acceptance/assets/review.json) 批量编排。命令行生成报告前先改好素材相对路径和时间点。
+
+```bash
+node commands/calcite.mjs visual template --out review.html
+node commands/calcite.mjs visual render review.yaml --out preview
+```
+
+点击时间轴或检查项跳转，可在全片、当前步骤和自选 A–B 范围内循环、变速和暂停。视频可标记鼠标焦点和步骤提示。确认允许展示素材后，用 `node commands/calcite.mjs visual render review.yaml --out share --card` 生成独立卡片。将输出的 `reviewId` 传给同一运行库的 MCP 工具 `show_visual_review` 可在支持的宿主中展示，点击封面优先打开宿主弹窗，缺少接口时在卡片内播放。详见 [播放与卡片交付](skills/calcite-visual-acceptance/references/evidence.md#播放与卡片交付)。
+
+开发时可将 `CALCITE_PACKAGE_ROOT` 指向本机构建完成的 Calcite 工作树。插件将参数转发给运行库。已有素材见 [离线编排与交付](skills/calcite-visual-acceptance/references/evidence.md)。需要新采集时先读 [录制说明](skills/calcite-visual-acceptance/references/recording.md)，核实目标后执行 `visual check` 和 `visual record`。请勿提交原片和报告。
+
+`commands/` 下的 Markdown 文件提供可复用的任务提示。在 Codex 中可通过技能选择器调用这些工作流。可直接执行的命令由 `commands/calcite.mjs` 提供。
 
 ## 命令
 
