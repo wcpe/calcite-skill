@@ -70,12 +70,12 @@ node commands/calcite.mjs install
 
 ### 可视化验收
 
-使用包含 `visual` 命令的 Calcite 运行库。开发时可将 `CALCITE_PACKAGE_ROOT` 指向本机构建完成的 Calcite 工作树。插件直接调用该运行库的 CLI，无需复制录屏和报告脚本。
+使用支持 YAML 和 JSON 计划的 Calcite 运行库。推荐 [带注释的 YAML 示例](skills/calcite-visual-acceptance/assets/singleplayer.yaml)（`.yaml` 或 `.yml`），自动化脚本也可用 [等价 JSON 示例](skills/calcite-visual-acceptance/assets/singleplayer.json)。开发时可将 `CALCITE_PACKAGE_ROOT` 指向本机构建完成的 Calcite 工作树。插件直接转发计划路径，解析、校验和采集由同一运行库完成。
 
 ```bash
 node commands/calcite.mjs visual --help
-node commands/calcite.mjs visual check skills/calcite-visual-acceptance/assets/singleplayer.json
-node commands/calcite.mjs visual record skills/calcite-visual-acceptance/assets/singleplayer.json
+node commands/calcite.mjs visual check skills/calcite-visual-acceptance/assets/singleplayer.yaml
+node commands/calcite.mjs visual record skills/calcite-visual-acceptance/assets/singleplayer.yaml
 node commands/calcite.mjs visual render visual-run --out preview
 ```
 

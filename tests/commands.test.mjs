@@ -43,9 +43,11 @@ test('visual uses the selected local runtime, keeps arguments intact and forward
   mkdirSync(join(root, 'scripts/visual'), { recursive: true });
   writeFileSync(join(root, 'scripts/visual/run.mjs'), '');
   writeFileSync(join(root, 'dist/cli.js'), 'console.log(JSON.stringify(process.argv.slice(2)));process.exitCode=7;');
-  const result = cli(args, env);
-  assert.equal(result.status, 7);
-  assert.deepEqual(JSON.parse(result.stdout), args);
+  for (const invocation of [args, ['visual', 'check', 'my plan.yaml'], ['visual', 'record', 'my plan.yml'], ['visual', 'check', 'my plan.json']]) {
+    const result = cli(invocation, env);
+    assert.equal(result.status, 7);
+    assert.deepEqual(JSON.parse(result.stdout), invocation);
+  }
 });
 
 test('doctor rejects a foreign package and identifies missing build files without leaking paths', (context) => {

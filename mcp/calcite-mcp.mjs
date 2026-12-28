@@ -4,8 +4,11 @@ import { createInterface } from 'node:readline';
 import { checkCode } from '../lib/calcite-rules.mjs';
 import { manifest, pluginRoot, runtimeInfo } from '../lib/runtime.mjs';
 
-const sample = 'calcite-visual-acceptance/assets/singleplayer.json';
-const documents = new Map([[sample, join(pluginRoot, 'skills', sample)]]);
+const documents = new Map();
+for (const extension of ['yaml', 'json']) {
+  const sample = 'calcite-visual-acceptance/assets/singleplayer.' + extension;
+  documents.set(sample, join(pluginRoot, 'skills', sample));
+}
 for (const skill of readdirSync(join(pluginRoot, 'skills'), { withFileTypes: true })) {
   if (!skill.isDirectory()) continue;
   const root = join(pluginRoot, 'skills', skill.name);
