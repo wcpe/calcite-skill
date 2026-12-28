@@ -77,6 +77,8 @@ node commands/calcite.mjs visual template --out review.html
 node commands/calcite.mjs visual render review.yaml --out preview
 ```
 
+点击时间轴或检查项跳转，可在全片、当前步骤和自选 A–B 范围内循环、变速和暂停。视频可标记鼠标焦点和步骤提示。确认允许展示素材后，用 `node commands/calcite.mjs visual render review.yaml --out share --card` 生成独立卡片。将输出的 `reviewId` 传给同一运行库的 MCP 工具 `show_visual_review` 可在支持的宿主中展示，点击封面优先打开宿主弹窗，缺少接口时在卡片内播放。详见 [播放与卡片交付](skills/calcite-visual-acceptance/references/evidence.md#播放与卡片交付)。
+
 开发时可将 `CALCITE_PACKAGE_ROOT` 指向本机构建完成的 Calcite 工作树。插件将参数转发给运行库。已有素材见 [离线编排与交付](skills/calcite-visual-acceptance/references/evidence.md)。需要新采集时先读 [录制说明](skills/calcite-visual-acceptance/references/recording.md)，核实目标后执行 `visual check` 和 `visual record`。请勿提交原片和报告。
 
 `commands/` 下的 Markdown 文件提供可复用的任务提示。在 Codex 中可通过技能选择器调用这些工作流。可直接执行的命令由 `commands/calcite.mjs` 提供。
