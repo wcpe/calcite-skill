@@ -104,9 +104,13 @@ test('visual uses the selected local runtime, keeps arguments intact and forward
   assert.match(legacy.stderr, /勿自行转码/);
   assert.deepEqual(JSON.parse(legacy.stdout), render);
   writeFileSync(join(root, 'scripts/visual/quality.mjs'), '');
-  const updated = cli(render, env);
-  assert.equal(updated.stderr, '');
-  assert.deepEqual(JSON.parse(updated.stdout), render);
+  // 由 Calcite 根据本轮证据模式生成视频卡片或仅报告清单。
+  for (const invocation of [render, [...render, '--evidence', 'both'], [...render, '--evidence', 'screenshots']]) {
+    const updated = cli(invocation, env);
+    assert.equal(updated.status, 7);
+    assert.equal(updated.stderr, '');
+    assert.deepEqual(JSON.parse(updated.stdout), invocation);
+  }
   for (const invocation of [args, ['visual', 'template', '--out', 'my review.html'], ['visual', 'check', 'my plan.yaml'], ['visual', 'record', 'my plan.yml'], ['visual', 'check', 'my plan.json']]) {
     const result = cli(invocation, env);
     assert.equal(result.status, 7);
