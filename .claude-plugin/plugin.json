@@ -1,6 +1,6 @@
 {
   "name": "calcite",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Calcite Minecraft client usage, probe extension development, debugging, end-to-end testing and visual acceptance with screenshots and video.",
   "author": {
     "name": "wcpe",
