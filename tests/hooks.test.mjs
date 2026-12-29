@@ -35,16 +35,23 @@ function hook(cwd, event, toolInput) {
   return hookSpecificOutput.additionalContext;
 }
 
-test('all declared hooks run the packaged file for their actual tool or session', () => {
-  const { hooks } = JSON.parse(readFileSync(join(pluginRoot, 'hooks/codex.json'), 'utf8'));
-  for (const event of ['SessionStart', 'PreToolUse', 'PostToolUse']) {
-    const [group] = hooks[event];
+test('all host manifests register only one startup or resume hint', () => {
+  const read = file => JSON.parse(readFileSync(join(pluginRoot, file), 'utf8'));
+  const codex = read('plugin.json').extensions['com.openai'];
+  assert.equal(codex.hooks, read('.codex-plugin/plugin.json').hooks);
+  const claude = read('.claude-plugin/plugin.json');
+  for (const hooks of [read(codex.hooks).hooks, read(claude.hooks)]) {
+    assert.deepEqual(Object.keys(hooks), ['SessionStart']);
+    assert.equal(hooks.SessionStart.length, 1);
+    const [group] = hooks.SessionStart;
     const matcher = new RegExp(group.matcher);
-    assert.ok(matcher.test(event === 'SessionStart' ? 'startup' : 'apply_patch'));
+    assert.ok(matcher.test('startup'));
+    assert.ok(matcher.test('resume'));
     assert.ok(!matcher.test('Bash'));
+    assert.equal(group.hooks.length, 1);
     assert.match(group.hooks[0].command, /PLUGIN_ROOT.*guard-calcite\.mjs/);
-    assert.match(group.hooks[0].commandWindows, /%PLUGIN_ROOT%.*guard-calcite\.mjs/);
   }
+  assert.match(read(codex.hooks).hooks.SessionStart[0].hooks[0].commandWindows, /\$\{PLUGIN_ROOT\}.*guard-calcite\.mjs/);
 });
 
 test('source subdirectories, consumers and unrelated projects receive different hints', (context) => {

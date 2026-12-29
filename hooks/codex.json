@@ -7,36 +7,8 @@
           {
             "type": "command",
             "command": "node \"${PLUGIN_ROOT}/hooks/guard-calcite.mjs\"",
-            "commandWindows": "node \"%PLUGIN_ROOT%/hooks/guard-calcite.mjs\"",
+            "commandWindows": "node \"${PLUGIN_ROOT}/hooks/guard-calcite.mjs\"",
             "statusMessage": "识别 Calcite 开发项目",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "^(apply_patch|Edit|Write|MultiEdit)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/guard-calcite.mjs\"",
-            "commandWindows": "node \"%PLUGIN_ROOT%/hooks/guard-calcite.mjs\"",
-            "statusMessage": "检查 Calcite 变更",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "^(apply_patch|Edit|Write|MultiEdit)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/guard-calcite.mjs\"",
-            "commandWindows": "node \"%PLUGIN_ROOT%/hooks/guard-calcite.mjs\"",
-            "statusMessage": "提示针对性的 Calcite 验证步骤",
             "timeout": 5
           }
         ]

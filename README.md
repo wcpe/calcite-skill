@@ -50,7 +50,8 @@ node commands/calcite.mjs install
 - `doctor` 只检查本地包和构建文件，`verify` 对两个 stdio 服务做发现和只读调用。两者都不会启动游戏。
 - `install` 默认先通过 npm 安装 `@wcpe/calcite@latest`，然后在 `CODEX_HOME`（默认 `~/.codex`）的 `skills/` 下链接随附技能，通过 `codex mcp add` 注册 `calcite` 和 `calcite-guide`，创建独立的 `hooks.json`。遇到同名配置、其他来源的技能或已有不同的 hooks.json 时会停止，不覆盖已有内容。重复安装相同版本不会追加重复条目。
 - `install --skills-only` 只安装插件 Skills、MCP 和 Hooks，不触碰全局 npm 包。`install --calcite-version <version>` 可以显式选择 Calcite 版本。`install --dry-run` 只显示计划，不联网。
-- 打开新会话查看技能和 MCP。使用 `/hooks` 或桌面应用的钩子设置审核三个提示钩子。信任前钩子不会执行。安装程序不会自动授信。
+- 打开新会话查看技能和 MCP。使用 `/hooks` 或桌面应用的钩子设置审核会话启动提示。安装程序不会自动授信。
+- 如果旧版免市场安装生成的 `hooks.json` 仍包含编辑前后的提示，请先备份该文件，再仅移除指向 `guard-calcite.mjs` 的 `PreToolUse` 和 `PostToolUse` 条目，保留其他插件配置。
 - 免市场安装直接引用此目录。移动前在本目录运行 `node commands/calcite.mjs uninstall`，它移除对应链接、两个 MCP 和匹配的提示配置，保留全局 npm 包与技能源码。
 - 已通过标准 Codex 插件安装时，跳过免市场 `install`。两种方式择一。标准插件清单位于 `plugin.json` 和 `mcp.json`，兼容入口为 `.codex-plugin/plugin.json` 和 `.mcp.json`，钩子和 SVG 图标均使用插件相对路径。分发时包含点文件，安装副本更新后重新加载宿主。
 
@@ -113,5 +114,5 @@ node commands/calcite.mjs visual render review.yaml --out preview
 
 - `calcite` 直接运行全局 Calcite CLI 的 `mcp` 入口，插件不再套一层运行时代理。工具随全局版本而定。先 `list_clients`，再按需 `launch_client`、`get_state`、`get_gui`、`list_extensions`、`call_extension` 和 `stop_client`。每个服务进程有独立实例列表。
 - `calcite-guide` 可以独立运行。`calcite_info` 列出可读文档，`calcite_search` 检索，`calcite_read` 按清单读取，`calcite_version_matrix` 展示签名对照，`calcite_check_code` 检查输入片段，`calcite_doctor` 诊断包是否就绪。
-- `SessionStart` 识别源码和消费项目。`PreToolUse` 按文件检查补丁新增行，提示字面量反射、输入签名、依赖或异常处理问题。`PostToolUse` 给出对应测试建议。提示只供复核，不阻止编辑，不执行安装、游戏或 Git 命令。
+- 仅在会话启动或恢复时通过 `SessionStart` 识别源码和消费项目。编辑文件或运行命令时不会自动启动 Node 检查。需要检查代码片段时可手动调用 `calcite_check_code`。
 - 只对获准的目标执行操作，扩展和模组以客户端权限运行。公开诊断时不要附上账号文件、聊天原文、服务器地址或本机路径。
